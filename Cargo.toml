@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/winc-plugin", "image-annotator", "pdfium", "typst"]
+members = ["crates/winc-plugin", "image-annotator", "ipynb", "ipynb/charts", "pdfium", "typst"]
 
 [profile.release]
 opt-level = 3
