@@ -10,8 +10,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NON_PLUGIN_DIRS = {"shared-icons", "scripts"}
+NON_PLUGIN_DIRS = {"shared-icons", "scripts", "crates", "target"}
 EXPECTED_SCHEMA = "https://winc.si/schema/plugin.schema.json"
+SOURCE_SUFFIXES = {".rs"}
+SOURCE_SKIP_DIRS = {"tests", "bench", "target"}
+STRING_RE = re.compile(r"""["']([^"'\\\n]+)["']""")
+SOURCE_ICON_RE = re.compile(r"icons/([A-Za-z0-9_.-]+\.svg)")
 WINC_VAR_RE = re.compile(
     r"\$\{(?:file|folder|workspace|input|setting|selection|cursor|env|line|word)(?::[^}]+)?\}"
 )
@@ -19,6 +23,17 @@ WINC_VAR_RE = re.compile(
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def plugin_source(pdir: Path) -> str:
+    """Source of a code plugin, without its tests, benchmarks and build output."""
+    return "\n".join(
+        f.read_text(encoding="utf-8")
+        for f in sorted(pdir.rglob("*"))
+        if f.suffix in SOURCE_SUFFIXES
+        and f.is_file()
+        and not SOURCE_SKIP_DIRS.intersection(f.relative_to(pdir).parts)
+    )
 
 
 def main() -> int:
@@ -84,9 +99,13 @@ def main() -> int:
             if version not in changelog.read_text(encoding="utf-8"):
                 errors.append(f"[{name}] CHANGELOG.md does not mention version {version}")
 
+        # Code plugins (with a "main" entry) also use icons and locale keys from their source.
+        source = plugin_source(pdir) if "main" in manifest else ""
+
         # Icons check
         icons_dir = pdir / "icons"
         referenced_icons = set(re.findall(r'"icons/([^"]+)"', raw_json))
+        referenced_icons |= set(SOURCE_ICON_RE.findall(source))
         for icon in sorted(referenced_icons):
             icon_path = icons_dir / icon
             if not icon_path.exists():
@@ -125,6 +144,7 @@ def main() -> int:
             else:
                 all_keys = set().union(*(d.keys() for d in locale_maps.values()))
                 used_keys = set(re.findall(r'"%([^"%]+)%"', raw_json))
+                used_keys |= all_keys & set(STRING_RE.findall(source))
                 for lname, lmap in locale_maps.items():
                     missing_parity = sorted(all_keys - lmap.keys())
                     if missing_parity:
