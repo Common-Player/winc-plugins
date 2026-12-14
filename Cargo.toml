@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/winc-plugin", "typst"]
+members = ["crates/winc-plugin", "image-annotator", "typst"]
 
 [profile.release]
 opt-level = 3
