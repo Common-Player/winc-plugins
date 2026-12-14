@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/winc-plugin"]
+members = ["crates/winc-plugin", "typst"]
 
 [profile.release]
 opt-level = 3
