@@ -94,6 +94,7 @@ Python 3 with `ipykernel`.
 | PNG Image Editor   | `winc.image-annotator` | Draw and write on PNG images, merged into the image on save   |
 | ipynb Notebook     | `winc.ipynb`           | Open, edit and run notebooks with a local Jupyter kernel      |
 | Better PDF         | `winc.pdfium`          | Read, search and annotate PDF files                           |
+| SQLite Viewer      | `winc.sqlite-viewer`   | Browse tables, views and structure of SQLite files, read-only |
 | Typst Live Preview | `winc.typst`           | Preview Typst pages beside the source                         |
 
 Every plugin puts its main actions, such as run, build, test and check, on the plugin toolbar
