@@ -23,6 +23,7 @@ env:
     image-annotator winc-image-annotator
     pdfium winc-pdfium
     ipynb winc-ipynb
+    sqlite-viewer winc-sqlite-viewer
 
 jobs:
   check:
@@ -180,7 +181,7 @@ jobs:
             case "$folder" in
               typst) set -- --selftest samples/report.typ ;;
               image-annotator) set -- --selftest samples/sample.png ;;
-              ipynb) continue ;;
+              ipynb | sqlite-viewer) continue ;;
               *) set -- --selftest ;;
             esac
             echo "::group::$folder"
