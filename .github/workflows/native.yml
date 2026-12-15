@@ -24,6 +24,7 @@ env:
     pdfium winc-pdfium
     ipynb winc-ipynb
     sqlite-viewer winc-sqlite-viewer
+    agent winc-agent
 
 jobs:
   check:
@@ -181,7 +182,7 @@ jobs:
             case "$folder" in
               typst) set -- --selftest samples/report.typ ;;
               image-annotator) set -- --selftest samples/sample.png ;;
-              ipynb | sqlite-viewer) continue ;;
+              ipynb | sqlite-viewer | agent) continue ;;
               *) set -- --selftest ;;
             esac
             echo "::group::$folder"
