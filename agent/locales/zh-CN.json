@@ -176,6 +176,7 @@
   "context.failed": "无法读取所选内容：{message}",
   "context.added": "所选内容已添加到智能体对话，打开智能体面板即可发送。",
   "ui.current": "当前",
+  "ui.installed": "已安装",
   "ui.needsNode": "需要 Node.js",
   "ui.downloads": "首次使用时下载",
   "ui.customAbout": "运行你自己的、支持 ACP 的命令。"

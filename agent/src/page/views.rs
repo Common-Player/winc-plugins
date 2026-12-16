@@ -148,13 +148,7 @@ fn agent_row(ctx: &Ctx, entry: Entry) -> Value {
     } else {
         note
     };
-    let mut children = vec![
-        icons::agent_small(agent),
-        json!({"type": "box", "gap": 0, "children": [
-            {"type": "text", "text": label},
-            muted(note),
-        ]}),
-    ];
+    let mut children = vec![icons::agent_small(agent), name_and_note(label, note)];
     if check {
         children.push(icons::check(&ctx.tr(UI_CURRENT)));
     }
@@ -170,6 +164,15 @@ fn agent_row(ctx: &Ctx, entry: Entry) -> Value {
     })
 }
 
+/// The name of an agent with its remark below, or the name alone when there is no remark.
+fn name_and_note(label: String, note: String) -> Value {
+    let mut children = vec![json!({"type": "text", "text": label})];
+    if !note.is_empty() {
+        children.push(muted(note));
+    }
+    json!({"type": "box", "gap": 0, "children": children})
+}
+
 /// The remark under the name of an agent. Only what this machine can know is said: the cache of
 /// the agents is on the host for an SSH folder, so nothing is said there.
 fn remark(ctx: &Ctx, state: &State, agent: &AgentInfo) -> String {
@@ -183,7 +186,8 @@ fn remark(ctx: &Ctx, state: &State, agent: &AgentInfo) -> String {
     match agent.readiness().filter(|_| !remote) {
         Some(Readiness::Downloads) => ctx.tr(UI_DOWNLOADS),
         Some(Readiness::NeedsNode) => ctx.tr(UI_NEEDS_NODE),
-        Some(Readiness::Cached) | None => String::new(),
+        Some(Readiness::Cached) => ctx.tr(UI_INSTALLED),
+        None => String::new(),
     }
 }
 

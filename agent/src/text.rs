@@ -14,6 +14,7 @@ pub const UI_CUSTOM_ARGS: &str = "ui.customArgs";
 pub const UI_CUSTOM_SAVE: &str = "ui.customSave";
 pub const UI_CUSTOM_EDIT: &str = "ui.customEdit";
 pub const UI_CURRENT: &str = "ui.current";
+pub const UI_INSTALLED: &str = "ui.installed";
 pub const UI_NEEDS_NODE: &str = "ui.needsNode";
 pub const UI_DOWNLOADS: &str = "ui.downloads";
 pub const UI_CUSTOM_ABOUT: &str = "ui.customAbout";

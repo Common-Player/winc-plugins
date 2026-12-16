@@ -176,6 +176,7 @@
   "context.failed": "Couldn't read the selection: {message}",
   "context.added": "Added the selection to the Agent chat. Open the Agent panel to send it.",
   "ui.current": "Current",
+  "ui.installed": "Installed",
   "ui.needsNode": "Needs Node.js",
   "ui.downloads": "Downloads on first use",
   "ui.customAbout": "Run a command of your own that speaks ACP."

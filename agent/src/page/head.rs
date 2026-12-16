@@ -333,9 +333,8 @@ pub(super) fn center_node(ctx: &Ctx, state: &State) -> Value {
                 if state.auth_run.is_some() {
                     children.push(muted(ctx.tr(AUTH_RUNNING)));
                 } else {
-                    children.push(bold(
-                        ctx.format(UI_SIGN_IN_TITLE, &[("agent", &agent.name)]),
-                    ));
+                    let title = ctx.format(UI_SIGN_IN_TITLE, &[("agent", &agent.name)]);
+                    children.push(json!({"type": "text", "text": title}));
                     children.push(muted(ctx.tr(UI_SIGN_IN_HINT)));
                     children.extend(auth_nodes(ctx, state));
                 }
