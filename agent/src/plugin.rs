@@ -10,7 +10,8 @@ use crate::agents::{self, DEFAULT_AGENT};
 use crate::state::{Ctx, Dirty, Phase, Settings, State, Workspace, answer_cancelled};
 use crate::store::Memory;
 use crate::{
-    actions, attach, confirm, history, page, picker, review, session, slash, terminals, winc,
+    actions, attach, confirm, context, history, page, picker, review, session, slash, terminals,
+    winc,
 };
 
 pub struct Agent {
@@ -200,6 +201,9 @@ impl Handler for Agent {
                 let context = params["context"].clone();
                 run(&ctx, move |ctx| attach::from_menu(ctx, &context));
             }
+            "winc/action" if params["action"] == "add-selection" => {
+                run(&ctx, context::add_selection);
+            }
             "winc/change" => self.change(&ctx, &params),
             "winc/click" => self.click(&ctx, params["id"].as_str().unwrap_or_default()),
             _ => {}
@@ -306,6 +310,9 @@ impl Agent {
         } else if let Some([image]) = numbers(id, "ar:").as_deref() {
             let image = *image as u64;
             run(ctx, move |ctx| attach::remove(ctx, image));
+        } else if let Some([item]) = numbers(id, "cr:").as_deref() {
+            let item = *item as u64;
+            run(ctx, move |ctx| context::remove(ctx, item));
         } else if let Some([queued]) = numbers(id, "qr:").as_deref() {
             let queued = *queued as u64;
             run(ctx, move |ctx| session::unqueue(ctx, queued));

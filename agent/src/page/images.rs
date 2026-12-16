@@ -51,7 +51,7 @@ pub(super) fn queued_images(ctx: &Ctx, state: &State, queued: &Queued) -> Option
     })
 }
 
-/// The thumbnails above the input, each with a button that removes it.
+/// The thumbnails and the code above the input, each with a button that removes it.
 pub(super) fn attachments_node(ctx: &Ctx, state: &State) -> Value {
     let thumbs: Vec<Value> = state
         .attachments
@@ -68,7 +68,12 @@ pub(super) fn attachments_node(ctx: &Ctx, state: &State) -> Value {
             })
         })
         .collect();
-    json!({"type": "box", "id": ATTACHMENTS, "direction": "row", "gap": 8, "children": thumbs})
+    let mut children = Vec::new();
+    if !thumbs.is_empty() {
+        children.push(json!({"type": "box", "direction": "row", "gap": 8, "children": thumbs}));
+    }
+    children.extend(context_nodes(ctx, state));
+    json!({"type": "box", "id": ATTACHMENTS, "gap": 4, "children": children})
 }
 
 /// Sends the images that Winc does not have yet.

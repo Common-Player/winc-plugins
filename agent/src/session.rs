@@ -13,13 +13,15 @@ use winc_plugin::Cancel;
 use crate::acp::AuthKind;
 use crate::acp::{self, AUTH_REQUIRED, AcpError, Choice, Connection, Incoming, METHOD_NOT_FOUND};
 use crate::agents::{self, AgentInfo};
+use crate::context;
 use crate::files;
 use crate::history;
 use crate::page;
 use crate::remote;
 use crate::review;
 use crate::state::{
-    Attachment, AuthRun, Ctx, Dirty, Item, Phase, Prompt, State, Workspace, answer_cancelled,
+    Attachment, AuthRun, ContextItem, Ctx, Dirty, Item, Phase, Prompt, State, Workspace,
+    answer_cancelled,
 };
 use crate::store::Memory;
 use crate::terminals;
@@ -213,7 +215,9 @@ fn establish(
             for queued in &mut state.queue {
                 queued.images.clear();
             }
-            state.queue.retain(|queued| !queued.text.is_empty());
+            state
+                .queue
+                .retain(|queued| !queued.text.is_empty() || !queued.context.is_empty());
         }
     }
     open_session(ctx, generation, &conn)
@@ -775,18 +779,22 @@ struct Turn {
     workspace: String,
     text: String,
     images: Vec<Attachment>,
+    /// The code the user added to the message.
+    items: Vec<ContextItem>,
+    /// Whether the agent takes resources with their text in a prompt.
+    embedded: bool,
 }
 
-/// Records the start of a turn with `text` and `images`. They are handed back when no session
-/// is open.
-fn begin(
-    state: &mut State,
-    text: String,
-    images: Vec<Attachment>,
-) -> Result<Turn, (String, Vec<Attachment>)> {
+/// A message that is not sent yet: its text, images and code.
+type Draft = (String, Vec<Attachment>, Vec<ContextItem>);
+
+/// Records the start of a turn with the message `draft`. It is handed back when no session is
+/// open.
+fn begin(state: &mut State, draft: Draft) -> Result<Turn, Draft> {
     let (Some(conn), Some(session)) = (state.connection.clone(), state.session.clone()) else {
-        return Err((text, images));
+        return Err(draft);
     };
+    let (text, images, context) = draft;
     state.prompting = true;
     state.paused = false;
     state.turn += 1;
@@ -798,8 +806,12 @@ fn begin(
     if state.session_title.is_none() && !title.is_empty() {
         state.session_title = Some(title);
     }
-    if !text.is_empty() || !images.is_empty() {
+    if !text.is_empty() || !images.is_empty() || !context.is_empty() {
         state.items.push(Item::User(text.clone()));
+    }
+    if !context.is_empty() {
+        let labels = context.iter().map(ContextItem::label).collect();
+        state.items.push(Item::Context(labels));
     }
     for image in &images {
         let pic = image.pic.clone();
@@ -820,6 +832,8 @@ fn begin(
             .unwrap_or_default(),
         text,
         images,
+        items: context,
+        embedded: state.caps.embedded_context,
     })
 }
 
@@ -839,6 +853,8 @@ fn run_turn(ctx: &Ctx, turn: Turn) {
         workspace,
         text,
         images,
+        items,
+        embedded,
     } = turn;
     thread::spawn({
         let ctx = ctx.clone();
@@ -855,6 +871,7 @@ fn run_turn(ctx: &Ctx, turn: Turn) {
             let block = json!({"type": "image", "data": image.data, "mimeType": image.mime});
             prompt.push(block);
         }
+        prompt.extend(context::blocks(&items, embedded));
         prompt.push(json!({"type": "text", "text": context}));
         let result = conn.request(
             "session/prompt",
@@ -961,22 +978,23 @@ pub fn send(ctx: &Ctx, text: &str) {
         if !page::composer_open(&state) {
             return;
         }
-        if text.is_empty() && state.attachments.is_empty() {
+        if text.is_empty() && state.attachments.is_empty() && state.context.is_empty() {
             return;
         }
         state.input.clear();
         let images = std::mem::take(&mut state.attachments);
+        let context = std::mem::take(&mut state.context);
         let idle = matches!(state.phase, Phase::Idle | Phase::Failed(_));
         let turn = if state.phase == Phase::Ready && !state.prompting {
-            match begin(&mut state, text, images) {
+            match begin(&mut state, (text, images, context)) {
                 Ok(turn) => Some(turn),
-                Err((text, images)) => {
-                    state.enqueue(text, images);
+                Err((text, images, context)) => {
+                    state.enqueue(text, images, context);
                     None
                 }
             }
         } else {
-            state.enqueue(text, images);
+            state.enqueue(text, images, context);
             None
         };
         (turn, idle)
@@ -1003,10 +1021,10 @@ fn send_next(ctx: &Ctx) {
         let Some(queued) = state.next_queued() else {
             return;
         };
-        match begin(&mut state, queued.text, queued.images) {
+        match begin(&mut state, (queued.text, queued.images, queued.context)) {
             Ok(turn) => turn,
-            Err((text, images)) => {
-                state.enqueue(text, images);
+            Err((text, images, context)) => {
+                state.enqueue(text, images, context);
                 return;
             }
         }

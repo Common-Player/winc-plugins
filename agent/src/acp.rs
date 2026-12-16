@@ -312,6 +312,8 @@ pub struct Capabilities {
     pub resume: bool,
     /// Prompts may contain images.
     pub image: bool,
+    /// Prompts may contain resources with their text.
+    pub embedded_context: bool,
 }
 
 /// The session capabilities of an `initialize` result.
@@ -323,6 +325,7 @@ pub fn capabilities(init: &Value) -> Capabilities {
         load: caps["loadSession"] == true,
         resume: session["resume"].is_object() || session["resume"] == true,
         image: caps["promptCapabilities"]["image"] == true,
+        embedded_context: caps["promptCapabilities"]["embeddedContext"] == true,
     }
 }
 

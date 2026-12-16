@@ -36,8 +36,8 @@ fn call(
         .map_err(|error| failure(host, error))
 }
 
-/// A place in a document. Lines and columns start at 1.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A place in a document. Lines and columns start at 1, columns count Unicode scalar values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Position {
     pub line: usize,
     pub column: usize,
@@ -78,6 +78,44 @@ pub fn get_editor(host: &Host, cancel: &Cancel) -> Result<Option<Editor>, Failur
     Ok(Some(Editor {
         path: path.map(str::to_owned),
         selection,
+    }))
+}
+
+/// The active text document with its text and every selection, primary first.
+pub struct Document {
+    pub id: u64,
+    pub name: String,
+    /// The path on the machine that holds the document, `None` for an unsaved document.
+    pub path: Option<String>,
+    pub language: String,
+    pub selections: Vec<(Position, Position)>,
+    pub text: String,
+}
+
+/// `winc/getEditor` with the text of the document. `None` when no text document is open.
+pub fn get_document(host: &Host, cancel: &Cancel) -> Result<Option<Document>, Failure> {
+    let reply = call(host, "winc/getEditor", json!({}), TIMEOUT, cancel)?;
+    if reply.is_null() {
+        return Ok(None);
+    }
+    let selections = reply["selections"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|s| Some((position(&s["start"])?, position(&s["end"])?)))
+        .collect();
+    let remote = &reply["remote"];
+    Ok(Some(Document {
+        id: reply["document"].as_u64().unwrap_or_default(),
+        name: reply["name"].as_str().unwrap_or_default().to_owned(),
+        path: reply["path"]
+            .as_str()
+            .or_else(|| remote["path"].as_str())
+            .map(str::to_owned),
+        language: reply["language"].as_str().unwrap_or_default().to_owned(),
+        selections,
+        text: reply["text"].as_str().unwrap_or_default().to_owned(),
     }))
 }
 

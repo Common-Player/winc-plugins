@@ -141,6 +141,13 @@ pub const ATTACH_TOO_LARGE: &str = "attach.tooLarge";
 pub const ATTACH_NOT_IMAGE: &str = "attach.notImage";
 pub const ATTACH_FAILED: &str = "attach.failed";
 
+pub const CONTEXT_NONE: &str = "context.none";
+pub const CONTEXT_LIMIT: &str = "context.limit";
+pub const CONTEXT_TOO_LARGE: &str = "context.tooLarge";
+pub const CONTEXT_TOTAL: &str = "context.total";
+pub const CONTEXT_FAILED: &str = "context.failed";
+pub const CONTEXT_ADDED: &str = "context.added";
+
 pub const ERROR_NO_WORKSPACE: &str = "error.noWorkspace";
 pub const ERROR_CUSTOM: &str = "error.custom";
 pub const ERROR_KEY_UNREADABLE: &str = "error.keyUnreadable";

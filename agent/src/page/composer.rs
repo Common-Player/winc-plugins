@@ -185,6 +185,9 @@ pub(super) fn queued_node(ctx: &Ctx, state: &State, queued: &Queued) -> Value {
         children
             .push(json!({"type": "text", "muted": true, "text": clip(&queued.text, MAX_BYTES)}));
     }
+    if !queued.context.is_empty() {
+        children.push(muted(labels(&queued.context)));
+    }
     children.extend(queued_images(ctx, state, queued));
     children.push(json!({"type": "box", "direction": "row", "gap": 12, "children": links}));
     json!({"type": "box", "style": "card", "gap": 4, "children": children})

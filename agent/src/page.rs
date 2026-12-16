@@ -2,6 +2,7 @@
 
 mod chat;
 mod composer;
+mod context;
 mod dock;
 mod head;
 mod images;
@@ -26,6 +27,7 @@ pub use self::chat::{animating, tick_node};
 use self::chat::{backdrop, center_shown, chat_compact, chat_empty, chat_node, text_node};
 pub use self::composer::composer_open;
 use self::composer::{actions_node, composer_node, input_look, input_node};
+use self::context::{context_nodes, labels};
 use self::dock::{confirm_overlay, dock_node};
 use self::head::{center_node, custom_setup_shown, head_node, save_node};
 use self::images::{attachments_node, message_image, queued_images, tool_images};

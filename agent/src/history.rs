@@ -105,8 +105,9 @@ pub fn title_of(text: &str) -> String {
 }
 
 /// The text without the block of context that this plugin appends to each message, which is
-/// `<context>` with the lines of `session::context_block` and `</context>` at the end. Text
-/// that does not end in such a block is returned as it is.
+/// `<context>` with the lines of `session::context_block` and `</context>` at the end, and
+/// without the `<selection>` blocks of added code that come before it. Text that does not end in
+/// such a block is returned as it is.
 pub fn strip_context(text: &str) -> &str {
     let trimmed = text.trim_end();
     let Some(body) = trimmed.strip_suffix("\n</context>") else {
@@ -130,7 +131,18 @@ pub fn strip_context(text: &str) -> &str {
     if next < 2 {
         return text;
     }
-    text[..start].trim_end()
+    strip_selections(text[..start].trim_end())
+}
+
+/// The text without the `<selection>` blocks of `context::ContextItem::text_block` at its end.
+fn strip_selections(mut text: &str) -> &str {
+    while let Some(body) = text.strip_suffix("\n</selection>") {
+        match body.rfind("<selection>\nLocation: ") {
+            Some(start) => text = body[..start].trim_end(),
+            None => break,
+        }
+    }
+    text
 }
 
 /// Keeps the open session, with its title so far, among the sessions of this plugin.

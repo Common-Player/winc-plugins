@@ -17,6 +17,7 @@ use crate::agents::{AgentInfo, DEFAULT_AGENT};
 use crate::pictures::{Pic, Pictures};
 use crate::review::Change;
 use crate::store::Memory;
+use crate::winc::Position;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Settings {
@@ -152,6 +153,8 @@ pub enum Item {
         open: bool,
     },
     Tool(usize),
+    /// The labels of the code that the user added to the message above.
+    Context(Vec<String>),
     /// An image in the message of the agent, or one the user attached when `user` is set.
     Image {
         pic: Pic,
@@ -192,11 +195,28 @@ pub struct Attachment {
     pub data: String,
 }
 
+/// Code that the user added from an editor to the message being written.
+pub struct ContextItem {
+    pub id: u64,
+    /// The identifier of the document in Winc.
+    pub document: u64,
+    /// The file name, or the name of the document when it is not saved.
+    pub name: String,
+    /// The path on the machine that holds the document, `None` for an unsaved document.
+    pub path: Option<String>,
+    pub language: String,
+    /// The first and the last selected place, in document order.
+    pub start: Position,
+    pub end: Position,
+    pub text: String,
+}
+
 /// A message typed during a turn that is not sent yet.
 pub struct Queued {
     pub id: u64,
     pub text: String,
     pub images: Vec<Attachment>,
+    pub context: Vec<ContextItem>,
 }
 
 /// A terminal that the agent opened through `terminal/create`.
@@ -234,7 +254,7 @@ pub enum Dirty {
     Setup,
     /// The commands listed above the composer.
     Commands,
-    /// The images attached to the message being written.
+    /// The images and the code attached to the message being written.
     Attachments,
     /// The agent list of the picker.
     Picker,
@@ -335,6 +355,8 @@ pub struct State {
     pub input: String,
     /// The images attached to the message being written.
     pub attachments: Vec<Attachment>,
+    /// The code added to the message being written.
+    pub context: Vec<ContextItem>,
     /// The images of the chat that Winc holds.
     pub pictures: Pictures,
     pub prompting: bool,
@@ -412,6 +434,7 @@ impl State {
             auth_run: None,
             input: String::new(),
             attachments: Vec::new(),
+            context: Vec::new(),
             pictures: Pictures::default(),
             prompting: false,
             turn: 0,
@@ -554,6 +577,7 @@ impl State {
         self.tools.clear();
         self.terminals.clear();
         self.attachments.clear();
+        self.context.clear();
         self.prompting = false;
         self.quiet = false;
         self.queue.clear();
@@ -599,12 +623,13 @@ impl State {
     }
 
     /// Adds a message to the end of the queue.
-    pub fn enqueue(&mut self, text: String, images: Vec<Attachment>) {
+    pub fn enqueue(&mut self, text: String, images: Vec<Attachment>, context: Vec<ContextItem>) {
         self.next_id += 1;
         self.queue.push(Queued {
             id: self.next_id,
             text,
             images,
+            context,
         });
     }
 
@@ -740,7 +765,7 @@ mod tests {
     fn queued_messages_leave_in_order_and_send_now_goes_first() {
         let mut state = State::new();
         for text in ["a", "b", "c"] {
-            state.enqueue(text.to_owned(), Vec::new());
+            state.enqueue(text.to_owned(), Vec::new(), Vec::new());
         }
         state.send_now = Some(state.queue[1].id);
         let mut texts = Vec::new();

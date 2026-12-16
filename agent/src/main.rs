@@ -3,6 +3,7 @@ mod actions;
 mod agents;
 mod attach;
 mod confirm;
+mod context;
 mod diffstat;
 mod files;
 mod history;

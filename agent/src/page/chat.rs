@@ -59,6 +59,7 @@ fn first_visible(state: &State) -> usize {
                 .tools
                 .get(*index)
                 .map_or((0, 1), |tool| (tool_size(tool), 8)),
+            Item::Context(labels) => (labels.iter().map(String::len).sum(), 1),
             Item::Image { .. } => (0, IMAGE_LINES),
             Item::Plan(_) => (0, 0),
         };
@@ -87,7 +88,7 @@ pub(super) fn chat_node(ctx: &Ctx, state: &State) -> Value {
     while let Some(item) = items.get(at) {
         at += 1;
         children.push(match item {
-            Item::User(_) | Item::Image { user: true, .. } => {
+            Item::User(_) | Item::Context(_) | Item::Image { user: true, .. } => {
                 let mut inside = Vec::new();
                 if let Item::User(text) = item {
                     if !text.is_empty() {
@@ -96,11 +97,14 @@ pub(super) fn chat_node(ctx: &Ctx, state: &State) -> Value {
                 } else {
                     at -= 1;
                 }
-                while let Some(Item::Image {
-                    pic, user: true, ..
-                }) = items.get(at)
-                {
-                    inside.push(message_image(ctx, state, pic, true));
+                while let Some(part) = items.get(at) {
+                    match part {
+                        Item::Context(labels) => inside.push(muted(labels.join(", "))),
+                        Item::Image {
+                            pic, user: true, ..
+                        } => inside.push(message_image(ctx, state, pic, true)),
+                        _ => break,
+                    }
                     at += 1;
                 }
                 json!({"type": "box", "style": "card", "children": inside})

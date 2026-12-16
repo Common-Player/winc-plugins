@@ -58,6 +58,23 @@
         "when": {
           "extensions": ["png", "jpg", "jpeg", "gif", "webp"]
         }
+      },
+      {
+        "command": "main:winc.agent.add-selection",
+        "where": ["selection"],
+        "title": "%menu.addSelection%"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "alt+cmd+i",
+        "command": "main:winc.agent.add-selection",
+        "platforms": ["macos"]
+      },
+      {
+        "key": "ctrl+alt+i",
+        "command": "main:winc.agent.add-selection",
+        "platforms": ["linux", "windows"]
       }
     ],
     "pages": [
