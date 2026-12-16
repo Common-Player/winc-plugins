@@ -50,6 +50,10 @@ fn select_node(at: usize, choice: &Choice) -> Value {
 /// Whether the composer takes text: the agent is ready, or it is not running and the next
 /// message starts it.
 pub fn composer_open(state: &State) -> bool {
+    // Without a folder the agent cannot start, so a message would wait for nothing.
+    if state.workspace.is_none() {
+        return false;
+    }
     match state.phase {
         Phase::Ready => true,
         Phase::Idle | Phase::Failed(_) => !custom_setup_shown(state),
@@ -69,6 +73,8 @@ fn input_state(ctx: &Ctx, state: &State) -> (bool, String) {
             UI_PLACEHOLDER_COMMANDS
         };
         (false, ctx.format(key, &[("agent", &agent.name)]))
+    } else if state.workspace.is_none() {
+        (true, ctx.tr(ERROR_NO_WORKSPACE))
     } else if state.phase == Phase::NeedAuth {
         (true, ctx.tr(STATUS_AUTH))
     } else {

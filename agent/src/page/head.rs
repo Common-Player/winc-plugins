@@ -323,7 +323,10 @@ pub(super) fn center_node(ctx: &Ctx, state: &State) -> Value {
                         ),
                     ]));
                 }
-                children.push(button("retry".to_owned(), ctx.tr(UI_RECONNECT), false));
+                // Without a folder the agent cannot start, so there is nothing to retry.
+                if state.workspace.is_some() {
+                    children.push(button("retry".to_owned(), ctx.tr(UI_RECONNECT), false));
+                }
             }
             Phase::Working(step) => {
                 children.push(json!({"type": "text", "text": step}));
