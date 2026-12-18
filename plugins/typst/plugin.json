@@ -1,5 +1,8 @@
 {
   "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "license": "MIT",
   "id": "winc.typst",
   "name": "%plugin.name%",
   "version": "1.0.0",
