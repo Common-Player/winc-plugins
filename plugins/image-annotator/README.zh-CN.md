@@ -1,68 +1,6 @@
 # PNG Image Editor
 
-Use **Open With** to switch between Winc’s image preview and PNG Image Editor for a PNG file.
-Draw on a separate layer while you work.
-
-**Save merges the annotations into the PNG.** Use **Save As** with a new filename to keep the
-original. You can still move or erase annotations after saving in the same session. When you reopen
-the saved PNG, the annotations are part of the image and can no longer be edited separately.
-
-## Requirements
-
-Winc needs version 1 document views, annotation tools and staged saves. These features are still
-in development. The version in `plugin.json` alone does not guarantee support.
-
-The plugin runs as the native program `.winc-bin/winc-image-annotator` (`.exe` on Windows) in the
-plugin folder. It needs no Python or other packages. To build it, run `cargo build --release` and
-copy `winc-image-annotator` from `target/release` into `.winc-bin`.
-
-## Text boxes
-
-The plugin tries the following installed fonts in order. It uses one font for the entire box so
-Chinese and English share a baseline. It wraps Chinese without spaces and keeps full-width commas
-and full stops with the preceding character.
-
-| Platform | Font order |
-| -------- | ---------- |
-| macOS | PingFang SC, Hiragino Sans GB, Songti SC |
-| Windows | Microsoft YaHei, SimSun, DengXian |
-| Linux | Noto Sans CJK SC, Source Han Sans SC, WenQuanYi Micro Hei |
-
-If no Chinese font is found, install one from the table and restart Winc. The built-in font can still
-display basic English. If no font covers the text, change the unsupported characters.
-If the text does not fit, enlarge the box or reduce the font size before trying again.
-
-## Drawing and saving
-
-- Use the pen, highlighter, line, arrow, rectangle, ellipse or text tool. Set the colour and
-  stroke width in Winc. Lines and arrows have separate tools.
-- Select annotations to move them. The eraser removes a whole annotation, including both parts
-  of an arrow. It leaves the underlying image intact.
-- **Undo** and **Redo** step through your edits. **Revert** reloads the file and clears the
-  history only after the image loads successfully.
-- Winc supplies temporary files for tiles and saves. Winc writes the destination and handles SSH
-  transfers. The plugin requests no general file access.
-
-## Limits
-
-- Only static PNGs with up to 8 bits per channel are supported. Saving applies the orientation
-  and writes an 8-bit RGBA PNG at full resolution. It preserves DPI and the embedded ICC profile.
-  Other metadata, including EXIF and PNG text chunks, is discarded.
-- Each image can contain up to 16,777,216 pixels, with at most 32,768 pixels per side and 256 MiB
-  on disk. Up to eight views share 33,554,432 resident pixels. Chunk counts and sizes are limited.
-  Winc can impose lower limits.
-- Each view allows 2,048 annotations, 4,096 points per stroke and 10,000 characters per text box.
-  Drawing complexity is limited. Undo retains up to 256 changes within an estimated 12 MiB per view.
-- Line breaks, font metrics and pen pressure can differ from Winc’s preview. Winc handles text
-  input and selection in the box. PNG pixels have no searchable text layer. There is no OCR.
-
-## Local check
-
-Run `.winc-bin/winc-image-annotator --selftest example.png`. Replace `example.png` with a static PNG. The check measures rendering time and peak memory where available.
-It starts a separate process over standard input and output to check both tile formats, editing,
-staged saving and revert. It works on a temporary copy and leaves the original unchanged.
-
-## 中文
+[English](README.md) · 简体中文
 
 打开 PNG 文件后，可通过**打开方式**在 Winc 图像预览和图像标注插件之间切换。
 绘制时，标注位于独立图层上。
@@ -71,7 +9,7 @@ staged saving and revert. It works on a temporary copy and leaves the original u
 保存后，只要文件仍在当前会话中打开，就可以继续移动或擦除标注。重新打开已保存的 PNG 文件后，
 标注已成为图像的一部分，无法再单独编辑。
 
-### 运行环境
+## 运行环境
 
 Winc 需要支持第 1 版文档视图、标注工具和通过临时文件保存的功能。这些功能仍在开发中。
 仅凭 `plugin.json` 中的版本要求，无法判断当前版本是否支持这些功能。
@@ -80,7 +18,7 @@ Winc 需要支持第 1 版文档视图、标注工具和通过临时文件保存
 不需要 Python 或其他软件包。如需自行构建，请运行 `cargo build --release`，再将 `target/release`
 中的 `winc-image-annotator` 复制到 `.winc-bin`。
 
-### 文本框
+## 文本框
 
 插件按下表顺序查找已安装的字体。每个文本框使用同一种字体，中英文混排时共用一条基线。
 中文无需插入空格即可自动换行，逗号、句号等标点会与前一个字排在同一行。
@@ -95,7 +33,7 @@ Winc 需要支持第 1 版文档视图、标注工具和通过临时文件保存
 内置字体仍可显示基本英文字符。如果现有字体无法显示全部文字，请修改不支持的字符。
 如果文本框空间不足，请扩大文本框或减小字号后重试。
 
-### 绘制与保存
+## 绘制与保存
 
 - 可使用画笔、荧光笔、直线、箭头、矩形、椭圆和文字工具，并在 Winc 中设置颜色和线宽。
   直线和箭头各有独立的工具。
@@ -103,7 +41,7 @@ Winc 需要支持第 1 版文档视图、标注工具和通过临时文件保存
 - 使用**撤销**和**重做**逐步回退或恢复编辑。**还原**会重新加载文件，只有成功加载图像后才会清空编辑历史。
 - Winc 为图块和保存操作提供临时文件，负责写入目标文件并处理 SSH 传输。插件不申请通用文件访问权限。
 
-### 使用限制
+## 使用限制
 
 - 仅支持每通道不超过 8 位的静态 PNG 图像。保存时会按图像方向调整画面，以原始分辨率写入
   8 位 RGBA PNG 文件。保留 DPI 和嵌入的 ICC 配置文件，舍弃 EXIF、PNG 文本块等其他元数据。
@@ -115,7 +53,7 @@ Winc 需要支持第 1 版文档视图、标注工具和通过临时文件保存
 - 保存后的换行位置、文字尺寸和笔压效果可能与 Winc 预览有所不同。文本框内的文字输入和选择由
   Winc 处理。PNG 图像中的像素不含可供查找的文本层，插件不提供文字识别功能。
 
-### 本地自检
+## 本地自检
 
 运行 `.winc-bin/winc-image-annotator --selftest example.png`，将 `example.png` 换成静态 PNG 文件的路径。自检会测量渲染耗时，并在系统支持时记录内存占用峰值。自检还会启动独立进程，
 通过标准输入和输出验证两种图块格式、编辑、保存和还原。自检仅操作临时副本，不会修改原图。
