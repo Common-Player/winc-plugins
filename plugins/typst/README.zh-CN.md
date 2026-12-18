@@ -6,12 +6,10 @@
 也可以将未命名文档的语言设为 Typst。预览会随编辑更新，无需先保存。
 如果 `#let title =` 这样的语句还没写完，Winc 可以保留上一次编译成功的页面，并显示错误位置。
 
-本插件需要 Winc 支持拟议中的预览位置和文档视图协议第 1 版。
-即使 Winc 版本符合插件清单的要求，当前的页面解析器仍无法注册此预览。无需启动 Winc 即可运行自检。
+插件清单要求 Winc 版本为 `>=0.3.602`。无需启动 Winc 即可运行自检。
 
-若预览无法启动，请检查 `plugin.json`。随附的清单仅适用于 macOS。
-若缺少 `bin/macos/winc-typst` 或该文件无法执行，请按下文的 macOS 步骤编译并安装。
-在 Windows 或 Linux 上，请按对应系统的步骤编译，并更新清单中的程序路径、平台和进程权限。
+若预览无法启动，请检查插件文件夹中是否有 `.winc-bin/winc-typst`（Windows 上为 `winc-typst.exe`）。
+如需自行编译，请参阅[在本机编译](#在本机编译)。
 
 ## 所需程序
 
@@ -45,42 +43,25 @@ Typst 读取系统日期和本地时区，日期与数字的显示格式由文�
 
 ## 在本机编译
 
-请使用未经修改的 `typst` 文件夹，在其中执行适用于本机的命令。
-离线编译前，Cargo 缓存中须已有 `Cargo.lock` 列出的全部依赖包。
-请将可执行文件放在允许运行程序的磁盘上。Winc 的 `main.command` 只接受一条固定命令。
-随附的插件清单适用于 macOS，以下 Windows 和 Linux 命令还会更新启动命令和进程权限。
+请在 `winc-plugins` 仓库的根目录中执行适用于本机的命令，Cargo 工作区位于该目录。
+请将可执行文件放在允许运行程序的磁盘上，并将 `report.typ` 换成本地文档的路径。
 
-请将 `report.typ` 换成本地文档的路径。以下命令使用 Cargo 默认的 `target` 目录。
-
-### macOS
+### macOS 和 Linux
 
 ```sh
-cargo build --release --offline --locked
-mkdir -p bin/macos
-install -m 755 target/release/winc-typst bin/macos/winc-typst
-bin/macos/winc-typst --selftest report.typ
+cargo build --release --locked -p winc-typst
+mkdir -p plugins/typst/.winc-bin
+install -m 755 target/release/winc-typst plugins/typst/.winc-bin/
+plugins/typst/.winc-bin/winc-typst --selftest report.typ
 ```
 
 ### Windows PowerShell
 
 ```powershell
-cargo build --release --offline --locked
-New-Item -ItemType Directory -Force bin/windows
-Copy-Item target/release/winc-typst.exe bin/windows/
-$manifest = Get-Content -Raw plugin.json
-$manifest = $manifest.Replace('macos', 'windows').Replace('/winc-typst"', '/winc-typst.exe"')
-[IO.File]::WriteAllText((Resolve-Path plugin.json).Path, $manifest)
-.\bin\windows\winc-typst.exe --selftest report.typ
-```
-
-### Linux
-
-```sh
-cargo build --release --offline --locked
-mkdir -p bin/linux
-install -m 755 target/release/winc-typst bin/linux/winc-typst
-sed -i 's/macos/linux/g' plugin.json
-bin/linux/winc-typst --selftest report.typ
+cargo build --release --locked -p winc-typst
+New-Item -ItemType Directory -Force plugins/typst/.winc-bin
+Copy-Item target/release/winc-typst.exe plugins/typst/.winc-bin/
+.\plugins\typst\.winc-bin\winc-typst.exe --selftest report.typ
 ```
 
 ### 自检结果

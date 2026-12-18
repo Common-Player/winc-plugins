@@ -6,14 +6,11 @@ Open a UTF-8 `.typ` file and choose **Split** to see the typeset pages beside th
 An untitled document set to Typst also works. The preview follows unsaved edits. If a line
 such as `#let title =` is incomplete, Winc can show the error beside the last successful preview.
 
-This plugin needs Winc's proposed preview placement and document view protocol version 1.
-The current Winc page parser cannot register this preview, even when the version requirement
-in the manifest is met. You can run the self-test without Winc.
+The manifest requires Winc `>=0.3.602`. You can run the self-test without Winc.
 
-If the preview does not start, check `plugin.json`. The supplied manifest runs only on macOS.
-If `bin/macos/winc-typst` is missing or cannot run, follow the [macOS build steps](#macos).
-On Windows or Linux, follow the [local build steps](#build-a-local-copy) for your system.
-They also update the executable path, platform and process permission.
+If the preview does not start, check that `.winc-bin/winc-typst` (`winc-typst.exe` on Windows)
+exists in the plugin folder. To build it yourself, follow the
+[local build steps](#build-a-local-copy).
 
 ## Requirements
 
@@ -48,42 +45,26 @@ appear. This example sets the document language to Chinese.
 
 ## Build a local copy
 
-Run the commands for your platform in a fresh copy of the `typst` folder. The offline build
-needs all packages in `Cargo.lock` in your Cargo cache. Keep the executable on a volume that
-permits execution. Winc accepts one literal `main.command`. The supplied manifest targets macOS.
-The Linux and Windows steps also update the launch command and process permission.
+Run the commands for your platform in the root of the `winc-plugins` repository, which holds the
+Cargo workspace. Keep the executable on a volume that permits execution. Replace `report.typ` with
+a local document.
 
-Replace `report.typ` with a local document. These commands use Cargo's default `target` directory.
-
-### macOS
+### macOS and Linux
 
 ```sh
-cargo build --release --offline --locked
-mkdir -p bin/macos
-install -m 755 target/release/winc-typst bin/macos/winc-typst
-bin/macos/winc-typst --selftest report.typ
+cargo build --release --locked -p winc-typst
+mkdir -p plugins/typst/.winc-bin
+install -m 755 target/release/winc-typst plugins/typst/.winc-bin/
+plugins/typst/.winc-bin/winc-typst --selftest report.typ
 ```
 
 ### Windows PowerShell
 
 ```powershell
-cargo build --release --offline --locked
-New-Item -ItemType Directory -Force bin/windows
-Copy-Item target/release/winc-typst.exe bin/windows/
-$manifest = Get-Content -Raw plugin.json
-$manifest = $manifest.Replace('macos', 'windows').Replace('/winc-typst"', '/winc-typst.exe"')
-[IO.File]::WriteAllText((Resolve-Path plugin.json).Path, $manifest)
-.\bin\windows\winc-typst.exe --selftest report.typ
-```
-
-### Linux
-
-```sh
-cargo build --release --offline --locked
-mkdir -p bin/linux
-install -m 755 target/release/winc-typst bin/linux/winc-typst
-sed -i 's/macos/linux/g' plugin.json
-bin/linux/winc-typst --selftest report.typ
+cargo build --release --locked -p winc-typst
+New-Item -ItemType Directory -Force plugins/typst/.winc-bin
+Copy-Item target/release/winc-typst.exe plugins/typst/.winc-bin/
+.\plugins\typst\.winc-bin\winc-typst.exe --selftest report.typ
 ```
 
 ### Self-test results
