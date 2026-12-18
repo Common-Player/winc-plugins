@@ -3,7 +3,7 @@
 
 Usage: python3 -I scripts/binaries.py <tag>
 
-A native plugin is a top-level folder with both Cargo.toml and plugin.json. The
+A native plugin is a folder in plugins/ with both Cargo.toml and plugin.json. The
 release <tag> of DEEIX-AI/winc-plugins must hold <folder>-<os>-<arch>.zip for
 every target of every native plugin. Nothing is written unless all are present.
 """
@@ -49,7 +49,7 @@ def gh(*args):
 def native_plugins():
     return sorted(
         p.name
-        for p in ROOT.iterdir()
+        for p in (ROOT / "plugins").iterdir()
         if (p / "Cargo.toml").is_file() and (p / "plugin.json").is_file()
     )
 
@@ -195,7 +195,7 @@ def main():
     updates = []
     with tempfile.TemporaryDirectory() as scratch:
         for plugin in plugins:
-            path = ROOT / plugin / "plugin.json"
+            path = ROOT / "plugins" / plugin / "plugin.json"
             text = path.read_text(encoding="utf-8")
             old = json.loads(text).get("main", {}).get("binaries", {})
             entries = {
@@ -204,7 +204,7 @@ def main():
             }
             updated = rewrite(text, entries)
             if json.loads(updated)["main"]["binaries"] != entries:
-                fail(f"{plugin}/plugin.json would not hold the new entries")
+                fail(f"plugins/{plugin}/plugin.json would not hold the new entries")
             updates.append((plugin, path, text, updated, old, entries))
 
     for plugin, path, text, updated, old, entries in updates:

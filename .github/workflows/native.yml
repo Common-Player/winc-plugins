@@ -17,7 +17,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   PDFIUM_RELEASE: chromium/8152
-  # One plugin per line: folder, then the binary name without extension.
+  # One plugin per line: folder in plugins/, then the binary name without extension.
   PLUGINS: |
     typst winc-typst
     image-annotator winc-image-annotator

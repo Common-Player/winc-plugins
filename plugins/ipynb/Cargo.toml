@@ -9,7 +9,7 @@ name = "winc-ipynb"
 path = "src/main.rs"
 
 [dependencies]
-winc-plugin = { path = "../crates/winc-plugin" }
+winc-plugin = { path = "../../crates/winc-plugin" }
 winc-ipynb-charts = { path = "charts" }
 serde_json = { version = "1", features = ["preserve_order"] }
 indexmap = "2"

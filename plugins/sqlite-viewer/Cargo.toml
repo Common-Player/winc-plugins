@@ -11,4 +11,4 @@ path = "src/main.rs"
 [dependencies]
 rusqlite = { version = "0.44", default-features = false, features = ["bundled", "serialize"] }
 serde_json = "1"
-winc-plugin = { path = "../crates/winc-plugin" }
+winc-plugin = { path = "../../crates/winc-plugin" }
