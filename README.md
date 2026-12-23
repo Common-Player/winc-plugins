@@ -86,13 +86,15 @@ or folder installation when testing plugin source changes.
 
 ### Documents
 
-These are code plugins and need Winc 0.3.602 or later. Winc downloads each plugin's program for
+These code plugins need Winc 0.3.602 or later. Markdown List Colors also requires a build
+containing [Winc #1664](https://github.com/DEEIX-AI/Winc/pull/1664). Winc downloads each plugin's program for
 your system when it installs the plugin. Running notebook cells also needs a Jupyter kernel, such as
 Python 3 with `ipykernel`. Agent needs `curl` and `tar`, and Node.js for agents that run through
 `npx`.
 
 | Plugin             | Id                     | What it adds                                                  |
 | ------------------ | ---------------------- | ------------------------------------------------------------- |
+| [Markdown List Colors](plugins/markdown-list-colors) | `winc.markdown-list-colors` | Color bullets and numbers separately in Markdown source |
 | PNG Image Editor   | `winc.image-annotator` | Draw and write on PNG images, merged into the image on save   |
 | ipynb Notebook     | `winc.ipynb`           | Open, edit and run notebooks with a local Jupyter kernel      |
 | Better PDF         | `winc.pdfium`          | Read, search and annotate PDF files                           |
@@ -158,12 +160,12 @@ Winc 按官方插件列表中的版本安装和检查更新，并提示插件弃
 也可运行 `winc plugin check plugins/python` 检查单个插件。
 使用 `winc plugin pack plugins/python` 可打包单个插件。
 
-文档插件是代码插件，需要 Winc 0.3.602 或更高版本。安装时 Winc 会下载适用于本机的插件程序，运行笔记本单元格还需要 Jupyter 内核，
+文档插件是代码插件，需要 Winc 0.3.602 或更高版本。「Markdown 列表配色」还需要包含 [Winc #1664](https://github.com/DEEIX-AI/Winc/pull/1664) 的版本。安装时 Winc 会下载适用于本机的插件程序，运行笔记本单元格还需要 Jupyter 内核，
 例如装有 `ipykernel` 的 Python 3。智能体插件需要 `curl` 和 `tar`，通过 `npx` 运行的智能体还需要 Node.js。
 
 ### 插件
 
-语言插件、运行时与构建工具、其他工具和文档插件共 47 个，列表见上文英文部分的四张表。每个插件把运行、构建、
+语言插件、运行时与构建工具、其他工具和文档插件共 48 个，列表见上文英文部分的四张表。每个插件把运行、构建、
 测试、检查等主要操作放在标签下方的插件栏中，插件栏只显示适用于当前文件和项目的按钮。全部命令也都在
 菜单和命令面板中，语言插件仍保留运行当前文件的 `ctrl+alt+n` 快捷键。项目命令只在项目含有对应文件时
 出现，例如 `Cargo.toml` 或 `pom.xml`。
